@@ -1,0 +1,53 @@
+{
+  "notice": "가상 규정을 기준으로 사람이 정답을 적은 평가 문항. 실제 학생 질문이 아니다.",
+  "diagnosis": [
+    {"name": "예시 학생", "edits": {}, "add": [],
+     "expected": {"전공기초": 12, "전공선택": 3, "교양공통": 7, "교양영역": 6, "전체학점": 28, "전체 부족": 98, "미이수 필수": 6, "수강 중 필수": 1, "중핵 남은 조건": ["서로 다른 영역 1개", "3학점"]}},
+    {"name": "F 과목 재수강", "edits": {}, "add": [{"copy": "DS103", "성적": "A0", "이수학기": "2023-2", "이수상태": "이수완료"}],
+     "expected": {"전공기초": 15, "전체학점": 31, "전체 부족": 95, "미이수 필수": 5}},
+    {"name": "같은 과목 중복 입력", "edits": {}, "add": [{"copy": "DS101"}],
+     "expected": {"전공기초": 12, "전체학점": 28, "전체 부족": 98}},
+    {"name": "인정되지 않는 중핵 영역", "edits": {"GE202": {"중핵교양영역": "디지털"}}, "add": [],
+     "expected": {"교양영역": 6, "중핵 남은 조건": ["서로 다른 영역 2개", "6학점"]}},
+    {"name": "수강 중 과목 이수 완료", "edits": {"DS203": {"성적": "B0", "이수상태": "이수완료", "수강중": ""}}, "add": [],
+     "expected": {"전공기초": 15, "전체학점": 31, "미이수 필수": 6, "수강 중 필수": 0}},
+    {"name": "NP 과목 제외", "edits": {"GE102": {"성적": "NP", "이수상태": ""}}, "add": [],
+     "expected": {"교양공통": 4, "전체학점": 25, "전체 부족": 101, "미이수 필수": 7}}
+  ],
+  "answers": [
+    {"question": "22학번은 총 몇 학점이야?", "contains": "126학점"},
+    {"question": "2022학번 중핵교양 기준 알려줘", "contains": "언어와문화"},
+    {"question": "2022학번 말고 2023학번 인증 점수는?", "contains": "75점"},
+    {"question": "2023학번 전공 학점은?", "contains": "판단 불가"},
+    {"question": "봉사 시간은 몇 시간이야?", "contains": "30시간"},
+    {"question": "전공역량은 몇 점이야?", "contains": "160점"},
+    {"question": "인증 점수 알려줘", "contains": "입학 학번"},
+    {"question": "오늘 점심 뭐 먹지?", "contains": "관련 없는"},
+    {"question": "22학번 전공필수 뭐야?", "contains": "DS301"},
+    {"question": "디지털기초는 몇 학점이야?", "contains": "3학점"},
+    {"question": "22학번 졸업하려면 뭐가 필요해?", "contains": "126학점"},
+    {"question": "경진대회 상 받으면 몇 점이야?", "contains": "40"}
+  ],
+  "retrieval": [
+    {"question": "22학번 졸업하려면 총 몇 학점 들어야 해?", "relevant": "credit-2022"},
+    {"question": "2022학번 전공기초랑 전공선택 학점 알려줘", "relevant": "credit-2022"},
+    {"question": "교양은 몇 학점 채워야 해?", "relevant": "credit-2022"},
+    {"question": "2022학번이 꼭 들어야 하는 과목은?", "relevant": "courses-2022"},
+    {"question": "데이터시각화는 필수과목이야?", "relevant": "courses-2022"},
+    {"question": "1학년 때 뭐 들어야 돼?", "relevant": "courses-2022"},
+    {"question": "중핵교양은 몇 개 영역을 들어야 해?", "relevant": "core-2022"},
+    {"question": "디지털 영역도 중핵으로 인정돼?", "relevant": "core-2022"},
+    {"question": "언어와문화 영역 꼭 들어야 하나요?", "relevant": "core-2022"},
+    {"question": "졸업인증 점수 기준 알려줘", "relevant": "cert-all"},
+    {"question": "2023학번 인증 점수는 몇 점이야?", "relevant": "cert-all"},
+    {"question": "인성 점수는 얼마나 필요해?", "relevant": "cert-all"},
+    {"question": "진로상담 안 받으면 졸업 못 해?", "relevant": "cert-all"},
+    {"question": "봉사활동 몇 시간 해야 해?", "relevant": "service"},
+    {"question": "평가교육은 꼭 받아야 하나요?", "relevant": "service"},
+    {"question": "봉사시간이 인증 점수로 들어가?", "relevant": "service"},
+    {"question": "전공역량 점수 160점 어떻게 채워?", "relevant": "competency"},
+    {"question": "경진대회 나가면 몇 점 받아?", "relevant": "competency"},
+    {"question": "인턴십 점수는?", "relevant": "competency"},
+    {"question": "오픈소스 활동도 점수에 포함돼?", "relevant": "competency"}
+  ]
+}
