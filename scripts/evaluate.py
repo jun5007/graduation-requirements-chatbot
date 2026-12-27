@@ -6,10 +6,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from sklearn.feature_extraction.text import TfidfVectorizer
+
 from gradbot.chat import DocumentIndex, answer, parse_cohorts
 from gradbot.rules import RULES, diagnose_core, diagnose_credits, diagnose_required, normalize_courses, read_course_file
 
 CASES = json.loads((ROOT / "evaluation" / "cases.json").read_text(encoding="utf-8"))
+HOLDOUT = json.loads((ROOT / "evaluation" / "holdout.json").read_text(encoding="utf-8"))
+
+
+def word_baseline():
+    """비교 기준: 띄어쓰기 단위 TF-IDF. 문서 거르기와 순위 규칙은 챗봇과 같다."""
+    index = DocumentIndex(RULES["documents"])
+    index.vectorizer = TfidfVectorizer()
+    index.matrix = index.vectorizer.fit_transform([row["title"] + " " + row["text"] for row in index.rows])
+    return index
 
 
 def diagnose(case):
@@ -31,19 +42,19 @@ def diagnose(case):
     }
 
 
-def evaluate():
+def evaluate(cases=CASES, index=None):
     failures, checks = [], 0
-    for case in CASES["diagnosis"]:
+    for case in cases.get("diagnosis", []):
         actual = diagnose(case)
         for key, expected in case["expected"].items():
             checks += 1
             if actual[key] != expected:
                 failures.append(f"계산 / {case['name']} / {key}: 정답 {expected}, 결과 {actual[key]}")
-    index = DocumentIndex(RULES["documents"])
-    wrong = [case for case in CASES["answers"] if case["contains"] not in answer(case["question"], index)["text"]]
+    index = index or DocumentIndex(RULES["documents"])
+    wrong = [case for case in cases["answers"] if case["contains"] not in answer(case["question"], index)["text"]]
     failures += [f"답변 / {case['question']} / 기대한 내용: {case['contains']}" for case in wrong]
     ranks = []
-    for case in CASES["retrieval"]:
+    for case in cases["retrieval"]:
         hits = [hit["id"] for hit in index.search(case["question"], parse_cohorts(case["question"])[0])]
         ranks.append(hits.index(case["relevant"]) + 1 if case["relevant"] in hits else 0)
         if ranks[-1] != 1:
@@ -51,7 +62,7 @@ def evaluate():
     total = len(ranks)
     return {
         "계산 정확도": (checks - sum(item.startswith("계산") for item in failures), checks),
-        "답변 정확도": (len(CASES["answers"]) - len(wrong), len(CASES["answers"])),
+        "답변 정확도": (len(cases["answers"]) - len(wrong), len(cases["answers"])),
         "검색 1순위 적중": (ranks.count(1), total),
         "검색 3순위 안 적중": (sum(rank > 0 for rank in ranks), total),
         "MRR": round(sum(1 / rank for rank in ranks if rank) / total, 3),
@@ -59,8 +70,14 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    scores, failures = evaluate()
-    for name, value in scores.items():
-        print(f"{name}: {value[0]}/{value[1]} ({value[0] / value[1]:.1%})" if isinstance(value, tuple) else f"{name}: {value}")
-    print("\n틀린 문항")
-    print("\n".join(f"- {item}" for item in failures) or "- 없음")
+    for title, cases, index in (("개발 문항", CASES, None), ("홀드아웃 문항", HOLDOUT, None),
+                                ("홀드아웃 문항, 단어 TF-IDF 기준선(검색만 비교)", HOLDOUT, word_baseline())):
+        scores, failures = evaluate(cases, index)
+        print(f"\n[{title}]")
+        for name, value in scores.items():
+            if isinstance(value, tuple) and value[1]:
+                print(f"{name}: {value[0]}/{value[1]} ({value[0] / value[1]:.1%})")
+            elif not isinstance(value, tuple):
+                print(f"{name}: {value}")
+        print("틀린 문항")
+        print("\n".join(f"- {item}" for item in failures) or "- 없음")
