@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!app.py
+!gradbot/
+!gradbot/*.py
+!.streamlit/
+!.streamlit/config.toml
+!scripts/
+!data/
+!data/rules.json
+!data/courses_sample.csv
