@@ -7,6 +7,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from .rules import (LABELS, NOTICE, RULES, certification_rule, clean, diagnose_required, normalize_courses,
                     rule_for, select_student)
 
+COHORT = re.compile(r"(?<!\d)(?:(20\d{2})\d{4}(?!\d)|((?:20)?\d{2})\s*학번)")
 NEGATION = re.compile(r"\s*(?:은|는|이|가)?\s*(?:말고|제외|빼고|아니고|아니라|아닌(?!가))")
 UNRELATED = "졸업요건과 관련 없는 질문입니다."
 DOMAIN_WORDS = ("졸업", "학점", "전공", "교양", "중핵", "인증", "봉사", "학번", "과목", "학년", "학기", "필수", "역량")
@@ -17,7 +18,7 @@ ACTIVITIES = {"경진대회": "contest", "인턴": "internship", "오픈소스":
 def parse_cohorts(question):
     """질문의 학번을 (대상, 제외)로 나눈다. '2026년 공지' 같은 연도는 학번으로 보지 않는다."""
     targets, excluded = [], []
-    for match in re.finditer(r"(?<!\d)(?:(20\d{2})\d{4}(?!\d)|((?:20)?\d{2})\s*학번)", question):
+    for match in COHORT.finditer(question):
         year = int(match[1] or match[2])
         year += 2000 if year < 100 else 0
         bucket = excluded if NEGATION.match(question, match.end()) else targets
@@ -43,7 +44,11 @@ class DocumentIndex:
         self._rebuild()
 
     def search(self, question, years=(), limit=3, threshold=0.03):
-        scores = cosine_similarity(self.vectorizer.transform([question]), self.matrix)[0]
+        # 학번은 아래에서 문서를 거르는 데 쓴다. 학번과 학년의 숫자가 본문의 다른 숫자와 겹쳐 점수를 올리지 않게 뺀다.
+        words = re.sub(r"\d+(?=\s*학년)", " ", COHORT.sub(" ", question))
+        scores = cosine_similarity(self.vectorizer.transform([words]), self.matrix)[0]
+        if scores.max() < threshold:  # "22학번"처럼 숫자를 빼면 찾을 말이 없는 질문
+            scores = cosine_similarity(self.vectorizer.transform([question]), self.matrix)[0]
         hits = [{**row, "score": float(score)} for row, score in zip(self.rows, scores)
                 if score >= threshold and (not years or not row["years"] or set(years) & set(row["years"]))]
         return sorted(hits, key=lambda hit: hit["score"], reverse=True)[:limit]

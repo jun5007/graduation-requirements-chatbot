@@ -48,6 +48,24 @@
     {"question": "전공역량 점수 160점 어떻게 채워?", "relevant": "competency"},
     {"question": "경진대회 나가면 몇 점 받아?", "relevant": "competency"},
     {"question": "인턴십 점수는?", "relevant": "competency"},
-    {"question": "오픈소스 활동도 점수에 포함돼?", "relevant": "competency"}
+    {"question": "오픈소스 활동도 점수에 포함돼?", "relevant": "competency"},
+    {"question": "졸업까지 학점이 얼마나 필요해?", "relevant": "credit-2022"},
+    {"question": "교양영역이랑 교양선택은 각각 몇 학점이야?", "relevant": "credit-2022"},
+    {"question": "전공은 몇 학점 이상 들어야 돼?", "relevant": "credit-2022"},
+    {"question": "자료구조기초 꼭 들어야 해?", "relevant": "courses-2022"},
+    {"question": "필수 교양과목 뭐뭐 있어?", "relevant": "courses-2022"},
+    {"question": "2학년이 들어야 하는 과목 알려줘", "relevant": "courses-2022"},
+    {"question": "종합프로젝트는 필수야?", "relevant": "courses-2022"},
+    {"question": "중핵 9학점 어떻게 채워?", "relevant": "core-2022"},
+    {"question": "서로 다른 영역으로 들어야 해?", "relevant": "core-2022"},
+    {"question": "디지털 영역 들었는데 인정 안 돼?", "relevant": "core-2022"},
+    {"question": "국제 점수는 몇 점 채워야 해?", "relevant": "cert-all"},
+    {"question": "안전교육 꼭 들어야 돼?", "relevant": "cert-all"},
+    {"question": "2020학번 졸업인증 총점은?", "relevant": "cert-all"},
+    {"question": "봉사 30시간 다 채워야 졸업돼?", "relevant": "service"},
+    {"question": "사전교육은 언제 받아?", "relevant": "service"},
+    {"question": "논문 쓰면 몇 점이야?", "relevant": "competency"},
+    {"question": "프로젝트 하면 역량 점수 얼마 받아?", "relevant": "competency"},
+    {"question": "대회 상 받으면 점수 줘?", "relevant": "competency"}
   ]
 }

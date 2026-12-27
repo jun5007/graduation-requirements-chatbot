@@ -87,6 +87,9 @@ class ChatTest(unittest.TestCase):
     def test_search_filters_cohort_and_approval(self):
         ids = lambda question, years=(): [hit["id"] for hit in self.index.search(question, years, limit=9)]
         self.assertEqual(ids("졸업학점 교양 전공 최소학점", [2022])[0], "credit-2022")
+        self.assertEqual(ids("2022학번이 꼭 들어야 하는 과목은?", [2022])[0], "courses-2022")
+        self.assertEqual(ids("1학년 때 뭐 들어야 돼?")[0], "courses-2022")
+        self.assertTrue(ids("22학번", [2022]))
         self.assertNotIn("credit-2022", ids("졸업학점 교양 전공 최소학점", [2023]))
         self.assertNotIn("draft-2027", ids("2027년 졸업인증 개편"))
         self.index.approve("draft-2027")
