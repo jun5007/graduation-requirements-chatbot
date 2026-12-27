@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.evaluate import CASES, evaluate
+from scripts.evaluate import CASES, HOLDOUT, evaluate
 from gradbot.chat import DocumentIndex
 from gradbot.rules import RULES
 
@@ -12,7 +12,11 @@ class EvaluationTest(unittest.TestCase):
 
     def test_relevant_documents_exist_and_are_approved(self):
         approved = {row["id"] for row in DocumentIndex(RULES["documents"]).rows}
-        self.assertLessEqual({case["relevant"] for case in CASES["retrieval"]}, approved)
+        self.assertLessEqual({case["relevant"] for case in CASES["retrieval"] + HOLDOUT["retrieval"]}, approved)
+
+    def test_holdout_does_not_repeat_development_questions(self):
+        for kind in ("answers", "retrieval"):
+            self.assertFalse({case["question"] for case in CASES[kind]} & {case["question"] for case in HOLDOUT[kind]})
 
 
 if __name__ == "__main__":
