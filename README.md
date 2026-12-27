@@ -119,3 +119,20 @@ Python, pandas, scikit-learn(TF-IDF), Streamlit
 ## 이용 조건
 
 별도의 오픈소스 라이선스를 지정하지 않았습니다. 코드를 다시 쓰려면 먼저 문의해 주세요. 외부 라이브러리는 각각의 라이선스를 따릅니다.
+
+### Docker demo / 컨테이너 데모
+
+공개 예제 데이터만 포함하는 컨테이너 실행 환경입니다. 실제 개인 자료나 API 키를 이미지에 복사하지 않습니다. 로컬에서 사용할 경우 깨끗한 공개 저장소 사본으로 빌드해 주세요.
+
+```bash
+docker build -t portfolio-demo .
+docker run --rm -p 127.0.0.1:8501:8501 portfolio-demo
+```
+
+Open http://localhost:8501. The CI checks the dependency installation, non-root user and HTTP health endpoint; this is not a live-model accuracy or production deployment test. / 컨테이너 기동 검사는 실사용 정확도나 상용 배포를 의미하지 않습니다.
+
+### Input integrity / 입력 검증
+
+Ambiguous columns, missing course identifiers, mixed identified/unidentified student records, invalid replacement approvals and non-finite replacement credits are rejected. Tests use fictional rules; the university's actual regulation accuracy remains unverified.
+
+같은 의미의 중복 열·과목 식별자 누락·학번 혼재·유효하지 않은 대체 승인과 학점 입력을 차단합니다. 테스트는 가상 규정 기준입니다.

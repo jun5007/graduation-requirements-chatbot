@@ -1,5 +1,6 @@
 """졸업요건 진단. 학점과 상태는 모두 data/rules.json의 규칙으로 계산한다."""
 import io
+import math
 import json
 import re
 from pathlib import Path
@@ -67,13 +68,21 @@ def _state(row):
 
 
 def normalize_courses(frame):
-    by_name = {clean(column).replace(" ", ""): column for column in frame.columns}
+    normalized_headers = [clean(column).replace(" ", "") for column in frame.columns]
+    if len(set(normalized_headers)) != len(normalized_headers):
+        raise ValueError("중복된 열 이름이 있습니다.")
+    by_name = dict(zip(normalized_headers, frame.columns))
     out = pd.DataFrame(index=frame.index)
     for key, aliases in ALIASES.items():
-        column = next((by_name[alias] for alias in aliases if alias in by_name), None)
+        matches = [by_name[alias] for alias in aliases if alias in by_name]
+        if len(matches) > 1:
+            raise ValueError(f"같은 의미의 열이 중복되었습니다: {aliases[0]}")
+        column = matches[0] if matches else None
         if column is None and key in REQUIRED_COLUMNS:
             raise ValueError(f"필수 열이 없습니다: {aliases[0]}")
         out[key] = frame[column].map(clean) if column is not None else ""
+    if ((out["code"] == "") & (out["name"] == "")).any():
+        raise ValueError("과목코드 또는 과목명이 필요합니다.")
     out["credits"] = pd.to_numeric(out["credits"], errors="coerce")
     if not out["credits"].between(0, 30).all():
         raise ValueError("학점은 0~30 사이의 숫자여야 합니다.")
@@ -86,6 +95,8 @@ def normalize_courses(frame):
 def select_student(courses, student_id=""):
     ids = sorted(set(courses["student_id"]) - {""})
     student_id = clean(student_id)
+    if ids and (courses["student_id"] == "").any():
+        raise ValueError("학번이 있는 기록과 없는 기록이 섞여 있습니다.")
     if not student_id and len(ids) > 1:
         raise ValueError(f"학생 {len(ids)}명의 기록이 섞여 있습니다. 학번을 지정해 주세요.")
     if student_id and ids:
@@ -133,11 +144,12 @@ def diagnose_credits(courses, year):
 
 def replacement_status(item, done_codes):
     """특별대체는 승인, 증빙, 인정학점, 이수구분, 실제 이수가 모두 확인될 때만 인정한다."""
-    if not item.get("approved"):
+    if item.get("approved") is not True:
         return "미승인"
     credits = item.get("credits")
     if not item.get("evidence") or item.get("category") not in list(LABELS)[:5] \
-            or not isinstance(credits, (int, float)) or credits <= 0:
+            or isinstance(credits, bool) or not isinstance(credits, (int, float)) \
+            or not math.isfinite(credits) or not 0 < credits <= 30:
         return "확인 필요"
     return "승인" if item.get("replacement_code") in done_codes else "대체과목 미이수"
 
