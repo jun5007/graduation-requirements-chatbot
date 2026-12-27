@@ -49,7 +49,7 @@ python -m streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-자동 테스트 30개로 학점 계산, 필수과목, 학번 해석, 문서 검색, 화면 실행을 확인합니다.
+자동 테스트 33개로 학점 계산, 필수과목, 학번 해석, 문서 검색, 화면 실행을 확인합니다.
 
 ## 정확도 측정
 

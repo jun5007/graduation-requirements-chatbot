@@ -54,6 +54,33 @@ class ChatTest(unittest.TestCase):
         self.assertNotIn("DS101", text)
         self.assertIn("파일을 올리면", self.ask("미이수 필수과목", year=2022))
 
+    def test_overview_question_lists_every_requirement(self):
+        for question in ("22학번 졸업하려면 뭐가 필요해?", "2022학번 졸업요건 알려줘", "2022학번 졸업 조건이 뭐야?"):
+            with self.subTest(question=question):
+                text = self.ask(question)
+                for expected in ("126학점", "언어와문화", "DS101", "GE101", "70점", "인성 20점", "안전교육", "30시간", "학과활동은 4회", "160점"):
+                    self.assertIn(expected, text)
+        unknown = self.ask("2023학번 졸업하려면 뭐가 필요해?")
+        self.assertIn("판단 불가", unknown)
+        self.assertNotIn("126학점", unknown)
+        self.assertIn("입학 학번을", self.ask("졸업하려면 뭐가 필요해?"))
+
+    def test_overview_does_not_replace_specific_questions(self):
+        self.assertNotIn("DS101", self.ask("22학번 졸업하려면 총 몇 학점 들어야 해?"))
+        self.assertNotIn("126학점", self.ask("22학번 졸업하려면 봉사 몇 시간 해야 해?"))
+        self.assertNotIn("126학점", self.ask("22학번 졸업사진은 언제 찍어?"))
+
+    def test_activity_points(self):
+        for question, expected in (("경진대회 상 받으면 몇 점이야?", "경진대회 40점"), ("인턴십 점수는?", "인턴 60점"), ("인턴 하면 몇 점이야?", "인턴 60점"),
+                                   ("오픈소스 활동도 점수에 포함돼?", "오픈소스 20점"), ("논문 쓰면 몇 점?", "논문 80점")):
+            with self.subTest(question=question):
+                text = self.ask(question)
+                self.assertIn(expected, text)
+                self.assertIn("확인이 필요", text)
+        for question in ("경진대회 추천해줘", "인턴십 장점이 뭐야?"):
+            self.assertEqual(self.ask(question), UNRELATED)
+        self.assertNotIn("프로젝트 40점", self.ask("종합프로젝트는 몇 점 받아야 해?"))
+
     def test_unrelated_question(self):
         self.assertEqual(answer("오늘 날씨", self.index), {"text": UNRELATED, "hits": []})
 

@@ -10,6 +10,8 @@ from .rules import (LABELS, NOTICE, RULES, certification_rule, clean, diagnose_r
 NEGATION = re.compile(r"\s*(?:은|는|이|가)?\s*(?:말고|제외|빼고|아니고|아니라|아닌(?!가))")
 UNRELATED = "졸업요건과 관련 없는 질문입니다."
 DOMAIN_WORDS = ("졸업", "학점", "전공", "교양", "중핵", "인증", "봉사", "학번", "과목", "학년", "학기", "필수", "역량")
+OVERVIEW = re.compile(r"졸업(?:요건|조건|기준|하려면|하려고|에필요)")
+ACTIVITIES = {"경진대회": "contest", "인턴": "internship", "오픈소스": "opensource", "논문": "thesis", "프로젝트": "project"}
 
 
 def parse_cohorts(question):
@@ -73,7 +75,12 @@ def _certification_answer(year):
     rule = certification_rule(year)
     if rule is None:
         return f"{year}학번의 졸업인증 기준은 등록된 자료가 없어 판단 불가입니다."
-    return f"{year}학번 졸업인증 총점은 {rule['total']}점입니다."
+    text = f"{year}학번 졸업인증 총점은 {rule['total']}점입니다."
+    if rule["areas"]:
+        text += f" 영역별로 {', '.join(f'{area} {points}점' for area, points in rule['areas'].items())}을 채워야 합니다."
+    if rule["activities"]:
+        text += f" {', '.join(rule['activities'])} 활동도 모두 완료해야 합니다."
+    return text
 
 
 def _required_answer(year, compact):
@@ -101,7 +108,8 @@ def answer(question, index, *, year=None, courses=None, student_id=""):
     compact = question.replace(" ", "")
     all_courses = [course for group in RULES["required_courses"].values() for course in group]
     named = [course for course in all_courses if course["name"] in compact or course["code"] in compact.upper()]
-    if not named and not any(word in question for word in DOMAIN_WORDS):
+    activities = [word for word in ACTIVITIES if word in compact and re.search(r"점수|몇점", compact) and not named]
+    if not named and not activities and not any(word in question for word in DOMAIN_WORDS):
         return {"text": UNRELATED, "hits": []}
     targets, excluded = parse_cohorts(question)
     years = targets or ([year] if year and year not in excluded else [])
@@ -119,6 +127,9 @@ def answer(question, index, *, year=None, courses=None, student_id=""):
         topics.append(_core_answer)
     if "인증" in compact:
         topics.append(_certification_answer)
+    overview = not (topics or activities or "봉사" in compact or "역량" in compact) and bool(OVERVIEW.search(compact))
+    if overview:
+        topics = [_credit_answer, lambda y: _required_answer(y, compact), _core_answer, _certification_answer]
 
     parts = []
     if topics and not years and not named:
@@ -128,10 +139,16 @@ def answer(question, index, *, year=None, courses=None, student_id=""):
         parts += [topic(y) for topic in topics[1:] for y in years]
     else:
         parts += [topic(y) for topic in topics for y in years]
-    if "봉사" in compact:
+    if overview or "봉사" in compact:
         rule = RULES["service"]
         parts.append(f"봉사학습은 총 {rule['hours']}시간이며 {', '.join(rule['steps'])}이(가) 필요합니다.")
-    if "역량" in compact:
+    if overview:
+        parts.append(f"학과활동은 {RULES['department_activity']}회 필요합니다.")
+    if activities:
+        points = RULES["competency"]["points"]
+        parts.append(f"전공역량 점수는 {', '.join(f'{word} {points[ACTIVITIES[word]]}점' for word in activities)}입니다. "
+                     "수상 여부나 참여 기간 같은 세부 인정 조건은 등록된 자료가 없어 확인이 필요합니다.")
+    if overview or "역량" in compact:
         parts.append(f"전공역량은 {RULES['competency']['total']}점 이상입니다. 적용 학번은 학과 확인이 필요합니다.")
     text = "\n\n".join(parts) or "등록된 규칙으로 답을 만들 수 없습니다. 아래 검색된 문서를 확인해 주세요."
     return {"text": text, "hits": index.search(question, years), "notice": NOTICE}
