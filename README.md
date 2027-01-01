@@ -138,3 +138,11 @@ Open http://localhost:8501. The CI checks the dependency installation, non-root 
 Ambiguous columns, missing course identifiers, mixed identified/unidentified student records, invalid replacement approvals and non-finite replacement credits are rejected. Tests use fictional rules; the university's actual regulation accuracy remains unverified.
 
 같은 의미의 중복 열·과목 식별자 누락·학번 혼재·유효하지 않은 대체 승인과 학점 입력을 차단합니다. 테스트는 가상 규정 기준입니다.
+
+## 공식 공개자료 기반 검색 파일럿 (2027-01-01)
+[학과 교육과정](https://home.sch.ac.kr/aibigdata/02/0101.jsp), [다면적졸업인증제](https://inno.sch.ac.kr/pages/65d5921e9deeed883e0c97e4), [학과 소개](https://home.sch.ac.kr/aibigdata/01/0101.jsp)를 바탕으로 **별도의** 6개 요약 문서, AI 작성 질의·관련 문서 라벨 12개를 구성했다. 원본 가상 규정/홀드아웃은 변경하지 않았다.
+| 방법 | Top-1 | Top-3 | MRR@3 |
+|---|---:|---:|---:|
+| 단어 TF-IDF | 5/12 | 6/12 | 0.444 |
+| 문자 n-gram TF-IDF | 12/12 | 12/12 | 1.000 |
+로컬 Python 3.12/scikit-learn 1.8.0에서 `python scripts/evaluate_official_sources.py`로 측정했다. 문서·질의가 작고 AI 작성이므로 독립적 학생 질문 평가가 아니다. 학번별 실제 졸업학점·필수 과목·인증 세부기준은 확인하지 못했으며 계산기의 가상 기준과 섞지 않았다. 승인 문서가 없을 때 검색을 안전하게 빈 결과로 처리하도록 수정했고 신규 회귀 테스트 3개 및 기존 22개 검색 홀드아웃 결과 동일성을 확인했다.

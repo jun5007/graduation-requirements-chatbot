@@ -37,13 +37,16 @@ class DocumentIndex:
     def _rebuild(self):
         self.rows = [document for document in self.documents.values() if document["approved"]]
         self.vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5))
-        self.matrix = self.vectorizer.fit_transform([row["title"] + " " + row["text"] for row in self.rows])
+        self.matrix = (self.vectorizer.fit_transform([row["title"] + " " + row["text"] for row in self.rows])
+                       if self.rows else None)
 
     def approve(self, document_id):
         self.documents[document_id]["approved"] = True
         self._rebuild()
 
     def search(self, question, years=(), limit=3, threshold=0.03):
+        if self.matrix is None or not question.strip() or limit <= 0:
+            return []
         # 학번은 아래에서 문서를 거르는 데 쓴다. 학번과 학년의 숫자가 본문의 다른 숫자와 겹쳐 점수를 올리지 않게 뺀다.
         words = re.sub(r"\d+(?=\s*학년)", " ", COHORT.sub(" ", question))
         scores = cosine_similarity(self.vectorizer.transform([words]), self.matrix)[0]
