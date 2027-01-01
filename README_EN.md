@@ -32,3 +32,6 @@ I researched Soonchunhyang University rules and materials for the original noteb
 
 ## Further details
 The original README remains the canonical full documentation; this concise English companion preserves the verified scope and limitations. [Portfolio](https://jun5007.github.io/) · [GitHub profile](https://github.com/jun5007)
+
+### Official-public-source retrieval pilot (2027-01-01)
+A separate six-document summary corpus from the [department curriculum](https://home.sch.ac.kr/aibigdata/02/0101.jsp), [graduation certification](https://inno.sch.ac.kr/pages/65d5921e9deeed883e0c97e4), and [department introduction](https://home.sch.ac.kr/aibigdata/01/0101.jsp) was evaluated on 12 AI-authored queries. Character TF-IDF achieved Top-1/Top-3 12/12, while word TF-IDF achieved 5/12 and 6/12 (MRR@3 1.000 vs 0.444). This is a small retrieval pilot, not independently reviewed student queries or verified cohort-specific graduation rules. The synthetic rules are unchanged. Empty approved-document sets now return no hits; three new tests passed. Reproduce with `python scripts/evaluate_official_sources.py`.
