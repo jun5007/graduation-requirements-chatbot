@@ -1,3 +1,5 @@
+**한국어 / Original** · [English overview](README_EN.md)
+
 # 졸업요건 챗봇
 
 **Rule-based graduation checker with document search** · 개인 프로젝트
